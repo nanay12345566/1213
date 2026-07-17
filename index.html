@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIN 3013 | Chapter 12/13 Risk and Return</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1b2c;        /* deep ledger navy */
+  --panel:#16263c;      /* card navy */
+  --line:#25384f;
+  --paper:#f4f6f9;      /* text on dark */
+  --dim:#8fa2b8;
+  --hi:#ffd166;         /* highlighter gold */
+  --ok:#5ad19a;         /* revealed answer green */
+  --warn:#ff8f6b;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ink);
+  color:var(--paper);
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  font-size:16px;line-height:1.55;
+  padding-bottom:80px;
+}
+header{
+  padding:26px 18px 14px;
+  border-bottom:1px solid var(--line);
+}
+.kicker{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--hi);
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:28px;line-height:1.15;margin-top:6px;
+}
+.sub{color:var(--dim);font-size:14px;margin-top:6px}
+.creed{
+  margin:14px 18px 0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:4px solid var(--hi);
+  border-radius:var(--radius);
+  padding:12px 14px;
+  font-size:14.5px;
+}
+.creed b{color:var(--hi)}
+nav{
+  position:sticky;top:0;z-index:20;
+  display:flex;gap:8px;overflow-x:auto;
+  padding:12px 18px;
+  background:rgba(14,27,44,.96);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+  -webkit-overflow-scrolling:touch;
+}
+nav button{
+  flex:0 0 auto;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:14px;font-weight:500;
+  color:var(--dim);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 15px;
+  cursor:pointer;
+}
+nav button.active{color:var(--ink);background:var(--hi);border-color:var(--hi);font-weight:700}
+main{padding:18px}
+section.tab{display:none}
+section.tab.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.tab.show{animation:none}}
+h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:20px;margin:22px 0 4px;
+}
+h2:first-child{margin-top:4px}
+.tag{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink);background:var(--hi);
+  border-radius:5px;padding:2px 8px;margin-bottom:8px;
+}
+.tag.alt{background:var(--ok)}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  margin:12px 0;
+}
+.card h3{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;margin-bottom:8px;color:var(--hi);
+}
+.card p{margin:8px 0}
+.formula{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:14.5px;
+  background:var(--ink);
+  border:1px dashed var(--line);
+  border-radius:8px;
+  padding:10px 12px;
+  margin:8px 0;
+  color:var(--hi);
+  overflow-x:auto;white-space:nowrap;
+}
+.note{font-size:13.5px;color:var(--dim)}
+.warnflag{color:var(--warn);font-size:13px;font-weight:600}
+/* fill-in blanks */
+.blank{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:14px;
+  background:var(--ink);
+  color:var(--dim);
+  border:1px solid var(--line);
+  border-bottom:2px solid var(--hi);
+  border-radius:6px;
+  padding:1px 10px;
+  margin:1px 2px;
+  cursor:pointer;
+  user-select:none;
+  min-width:64px;text-align:center;
+  vertical-align:baseline;
+}
+.blank:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.blank.on{
+  background:rgba(90,209,154,.12);
+  color:var(--ok);
+  border-color:var(--ok);
+  border-bottom-color:var(--ok);
+  font-weight:600;
+}
+.q{margin:12px 0;padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:none;padding-bottom:0}
+.hint{font-size:13px;color:var(--dim);font-style:italic;margin-top:4px}
+/* tables */
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--hi);font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:13.5px}
+/* solutions */
+.sol{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.sol.open{display:block}
+.sol .ans{color:var(--ok);font-weight:600}
+.solbtn{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:13.5px;font-weight:700;
+  color:var(--hi);background:transparent;
+  border:1px solid var(--hi);border-radius:999px;
+  padding:6px 14px;margin-top:10px;cursor:pointer;
+}
+.solbtn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.keys{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;color:var(--dim);
+  background:var(--ink);border-radius:6px;
+  padding:6px 10px;margin-top:6px;
+  overflow-x:auto;white-space:nowrap;
+}
+.keys b{color:var(--paper)}
+footer{padding:26px 18px;color:var(--dim);font-size:13px;text-align:center}
+.bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--panel);border-top:1px solid var(--line);
+  padding:10px 18px;font-size:13px;color:var(--dim);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.bar b{color:var(--hi);font-family:'IBM Plex Mono',monospace}
+.reset{color:var(--warn);background:none;border:none;font-size:13px;cursor:pointer;text-decoration:underline}
+.ascii{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;line-height:1.35;color:var(--dim);
+  background:var(--ink);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">FIN 3013 · Dr. White · Packet + Outline</div>
+  <h1>Chapter 12/13 Replacement<br>Risk and Return</h1>
+  <div class="sub">Every packet question and problem. Tap a blank or a Show solution button to reveal. Attempt first, peek second.</div>
+</header>
+
+<div class="creed"><b>The whole chapter in one line:</b> Return is <b>reward</b>, risk is <b>uncertainty</b>. Before you buy, compare your <b>guess</b> (expected) to your <b>minimum</b> (required). After, compare what you <b>got</b> (realized) to your minimum. The minimum is always the bar.</div>
+
+<nav id="nav">
+  <button data-t="t1" class="active">Concepts: Exam 2</button>
+  <button data-t="t2">Concepts: Exam 3</button>
+  <button data-t="t3">Formulas</button>
+  <button data-t="t4">Problems</button>
+  <button data-t="t5">Buying Decisions</button>
+</nav>
+
+<main>
+
+<!-- ============ TAB 1: EXAM 2 CONCEPTS ============ -->
+<section class="tab show" id="t1">
+  <span class="tag">Review Questions · Exam 2</span>
+
+  <div class="card">
+    <div class="q"><span class="blank" data-a="Reward">______</span> is a simple word used in class to describe return. <span class="hint">Hint: it&rsquo;s what you receive for &ldquo;good&rdquo; behavior.</span> <span class="blank" data-a="Uncertainty">______</span> is a simple word used to describe risk.</div>
+
+    <div class="q"><b>Realized vs required vs expected</b><br>
+    Realized return is best described as <span class="blank" data-a="the return you actually earned (historical)">______</span><br>
+    Required return is best described as <span class="blank" data-a="the minimum return necessary to induce you to invest">______</span><br>
+    Expected return is best described as <span class="blank" data-a="a guess, based on expected outcomes and their probabilities">______</span></div>
+
+    <div class="q"><b>Decision making</b><br>
+    To make a decision today to buy a stock, you should use <span class="blank" data-a="expected">______</span> return and <span class="blank" data-a="required">______</span> return and you should want <span class="blank" data-a="expected (your guess)">______</span> to be larger. <span class="hint">Hint: do you want your minimum or your guess to be higher to be happy with an investment?</span><br><br>
+    To evaluate a decision to buy a stock in the past, you should use <span class="blank" data-a="realized">______</span> return and <span class="blank" data-a="required">______</span> return and you should want <span class="blank" data-a="realized (your actual)">______</span> to be larger. <span class="hint">Hint: do you want your minimum or your actual to be higher to be happy?</span></div>
+
+    <div class="q">There are 2 basic categories of risk: <span class="blank" data-a="systematic">______</span> risk which is risk associated with the entire market and <span class="blank" data-a="unsystematic">______</span> risk which is risk associated with a single firm.</div>
+
+    <div class="q"><b>Systematic vs unsystematic</b><br>
+    Another name for systematic risk is <span class="blank" data-a="non-diversifiable">______</span> risk or <span class="blank" data-a="market">______</span> risk.<br>
+    Another name for unsystematic risk is <span class="blank" data-a="diversifiable">______</span> risk or <span class="blank" data-a="firm-specific">______</span> risk.</div>
+
+    <div class="q">Some factors that contribute to unsystematic risk are <span class="blank" data-a="business">______</span> risk and <span class="blank" data-a="financial">______</span> risk.</div>
+
+    <div class="q"><b>Business vs financial risk</b><br>
+    Business risk is caused by <span class="blank" data-a="the nature of the business itself">______</span><br>
+    Financial risk is caused by <span class="blank" data-a="the types of financing used to acquire assets">______</span></div>
+
+    <div class="q">Some factors that contribute to systematic risk are <span class="blank" data-a="market">______</span> risk, <span class="blank" data-a="interest rate">______</span> risk, <span class="blank" data-a="purchasing power">______</span> risk, and <span class="blank" data-a="exchange rate">______</span> risk.</div>
+
+    <div class="q"><b>Systematic risks</b><br>
+    Market risk is caused by <span class="blank" data-a="fluctuations in securities prices">______</span><br>
+    Interest rate risk is caused by <span class="blank" data-a="changes in interest rates (includes reinvestment rate risk)">______</span><br>
+    Purchasing power risk is caused by <span class="blank" data-a="uncertainty that future inflation will erode purchasing power">______</span><br>
+    Exchange rate risk is caused by <span class="blank" data-a="changes in the value of foreign currencies">______</span></div>
+
+    <div class="q"><b>Diversified investors</b><br>
+    If an investor diversifies (invests in a portfolio), he can decrease <span class="blank" data-a="unsystematic">______</span> risk but cannot eliminate <span class="blank" data-a="systematic">______</span> risk.</div>
+  </div>
+</section>
+
+<!-- ============ TAB 2: EXAM 3 CONCEPTS ============ -->
+<section class="tab" id="t2">
+  <span class="tag">Review Questions · Exam 3</span>
+
+  <div class="card">
+    <div class="q"><b>Diversified investors</b><br>
+    If an investor diversifies, he can decrease <span class="blank" data-a="unsystematic">______</span> risk but cannot eliminate <span class="blank" data-a="systematic">______</span> risk. (repeat)<br><br>
+    If an investor is diversified, he should only be concerned with <span class="blank" data-a="systematic">______</span> risk which is best measured by <span class="blank" data-a="beta">______</span>.</div>
+
+    <div class="q">To measure stand-alone risk, an investor can calculate the <span class="blank" data-a="standard deviation">______</span> of a stock but to measure the risk of a stock in a portfolio, the best risk measure is <span class="blank" data-a="beta">______</span>.</div>
+
+    <div class="q"><b>Standard deviation</b><br>
+    High standard deviation values indicate <span class="blank" data-a="high">______</span> risk and a <span class="blank" data-a="wide">______</span> range or dispersion (graph will be <span class="blank" data-a="flat and wide">______</span>).<br>
+    Low standard deviation values indicate <span class="blank" data-a="low">______</span> risk and a <span class="blank" data-a="narrow">______</span> range or dispersion (graph will be <span class="blank" data-a="tall and skinny">______</span>).</div>
+
+    <div class="ascii">Low risk (tall, skinny)      High risk (flat, wide)
+        ▲                          
+       ▲▲▲                        ▲▲▲▲
+      ▲▲▲▲▲                    ▲▲▲▲▲▲▲▲▲▲
+   ───┴─────┴───            ──┴──────────┴──
+   narrow range                wide range</div>
+
+    <div class="q"><b>Total risk</b><br>
+    Total risk is made up of <span class="blank" data-a="systematic">______</span> risk and <span class="blank" data-a="unsystematic">______</span> risk.<br>
+    An investor who is not diversified should care about <span class="blank" data-a="total">______</span> risk and an investor who is diversified should care about <span class="blank" data-a="systematic">______</span> risk.</div>
+
+    <div class="q"><b>Beta</b><br>
+    Beta is a measure of <span class="blank" data-a="systematic">______</span> risk.<br>
+    Beta measures the responsiveness of <span class="blank" data-a="a stock's return">______</span> to change in the <span class="blank" data-a="market return">______</span>.<br>
+    The beta of the market is <span class="blank" data-a="1">______</span> while the beta of a stock that is more risky than the market is <span class="blank" data-a="greater than 1">______</span> and the beta of a stock that is less risky than the market is <span class="blank" data-a="less than 1">______</span>.</div>
+
+    <div class="q">Required return is the <span class="blank" data-a="minimum">______</span> an investor needs to earn to make an investment today and is based on the <span class="blank" data-a="risk (beta)">______</span> of the stock.</div>
+
+    <div class="q">Required return states that an investor wants to earn a <span class="blank" data-a="base risk-free return">______</span> because of greediness and a <span class="blank" data-a="risk premium">______</span> due to being risk averse.<br>
+    <span class="warnflag">&#9888; Verify exact wording in class notes: the packet leaves this blank and the outline does not spell it out.</span></div>
+
+    <div class="q">Realized return may be dishonest by <span class="blank" data-a="counting paper gains you never actually sold and locked in">______</span> or <span class="blank" data-a="cherry-picking a favorable time period">______</span>.<br>
+    <span class="warnflag">&#9888; Verify exact wording in class notes: the outline flags &ldquo;Warnings!&rdquo; but does not state the answers.</span></div>
+
+    <div class="q"><b>Realized vs required vs expected (repeat)</b><br>
+    Realized: <span class="blank" data-a="the return you actually earned (historical)">______</span> ·
+    Required: <span class="blank" data-a="the minimum return necessary to induce investment">______</span> ·
+    Expected: <span class="blank" data-a="a guess based on outcomes and probabilities">______</span></div>
+
+    <div class="q"><b>Decision making (repeat)</b><br>
+    Buy today: <span class="blank" data-a="expected">______</span> and <span class="blank" data-a="required">______</span> return, want <span class="blank" data-a="expected">______</span> larger.<br>
+    Evaluate the past: <span class="blank" data-a="realized">______</span> and <span class="blank" data-a="required">______</span> return, want <span class="blank" data-a="realized">______</span> larger.</div>
+  </div>
+</section>
+
+<!-- ============ TAB 3: FORMULAS ============ -->
+<section class="tab" id="t3">
+  <span class="tag alt">Formulas</span>
+
+  <div class="card">
+    <h3>Expected Return</h3>
+    <div class="formula">E(r) = &Sigma; (Probability &times; Return)</div>
+    <p class="note">One term per state of the world (recession, average, boom). Probabilities must sum to 100%, which is how you solve any missing &ldquo;???&rdquo; probability first.</p>
+  </div>
+
+  <div class="card">
+    <h3>Realized Return (Holding Period Return)</h3>
+    <div class="formula">HPR = (Sell &minus; Buy + Dividend) &divide; Buy</div>
+    <p class="note">Per share. Number of shares in the problem is a decoy. Divide by the purchase price, never the selling price.</p>
+  </div>
+
+  <div class="card">
+    <h3>Required Return (CAPM)</h3>
+    <div class="formula">r = r<sub>f</sub> + &beta; &times; (r<sub>m</sub> &minus; r<sub>f</sub>)</div>
+    <p class="note">r<sub>f</sub> = risk-free rate (T-bills). r<sub>m</sub> = market return (S&amp;P). (r<sub>m</sub> &minus; r<sub>f</sub>) = market risk premium. Required return is based on beta. <b style="color:var(--warn)">Standard deviation given in a CAPM problem is a decoy.</b></p>
+  </div>
+
+  <div class="card">
+    <h3>Beta Responsiveness</h3>
+    <div class="formula">Stock&rsquo;s move = &beta; &times; Market&rsquo;s move</div>
+    <p class="note">Same direction as the market, always. Market beta = 1. Above 1 exaggerates the market, below 1 mutes it.</p>
+    <p class="note">Calculating beta (outline steps): 1) find holding period returns, 2) plot returns on graph, 3) perform a regression.</p>
+    <p class="note">Failures of beta: it is a relative measure of risk, it assumes history repeats, and there is no standard calculation.</p>
+  </div>
+
+  <div class="card">
+    <h3>Normal Distribution Range</h3>
+    <div class="formula">Range = r&#772; &plusmn; &sigma;</div>
+    <p class="note">One standard deviation around the average captures 68% of returns. Wide range = high risk, narrow range = low risk.</p>
+  </div>
+</section>
+
+<!-- ============ TAB 4: PROBLEMS ============ -->
+<section class="tab" id="t4">
+  <span class="tag alt">Packet Problems + Solutions</span>
+
+  <h2>Expected Return Of An Investment</h2>
+
+  <div class="card">
+    <h3>Problem 1</h3>
+    <table><tr><th>State</th><th>Probability</th><th>Return</th></tr>
+    <tr><td>Recession</td><td>30%</td><td>3%</td></tr>
+    <tr><td>Average</td><td>50%</td><td>8%</td></tr>
+    <tr><td>Boom</td><td>20%</td><td>12%</td></tr></table>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>E(r) = .30(3) + .50(8) + .20(12) = 0.9 + 4.0 + 2.4 = <span class="ans">7.3%</span></p>
+      <div class="keys"><b>BAII:</b> .3 &times; 3 = (0.9) &rarr; STO 1 · .5 &times; 8 = (4) &rarr; STO 2 · .2 &times; 12 = (2.4) + RCL 1 + RCL 2 = <b>7.3</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Problem 2 &middot; missing probability</h3>
+    <table><tr><th>State</th><th>Probability</th><th>Return</th></tr>
+    <tr><td>Recession</td><td>40%</td><td>&minus;4%</td></tr>
+    <tr><td>Average</td><td>50%</td><td>6%</td></tr>
+    <tr><td>Boom</td><td>???</td><td>10%</td></tr></table>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Step 1: Boom probability = 100 &minus; 40 &minus; 50 = <b>10%</b></p>
+      <p>Step 2: E(r) = .40(&minus;4) + .50(6) + .10(10) = &minus;1.6 + 3.0 + 1.0 = <span class="ans">2.4%</span></p>
+      <div class="keys"><b>BAII:</b> .4 &times; 4 +/&minus; = (&minus;1.6) STO 1 · .5 &times; 6 = STO 2 · .1 &times; 10 = + RCL 1 + RCL 2 = <b>2.4</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Problem 3 &middot; missing probability</h3>
+    <table><tr><th>State</th><th>Probability</th><th>Return</th></tr>
+    <tr><td>Recession</td><td>???</td><td>&minus;8%</td></tr>
+    <tr><td>Average</td><td>70%</td><td>5%</td></tr>
+    <tr><td>Boom</td><td>10%</td><td>15%</td></tr></table>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Step 1: Recession probability = 100 &minus; 70 &minus; 10 = <b>20%</b></p>
+      <p>Step 2: E(r) = .20(&minus;8) + .70(5) + .10(15) = &minus;1.6 + 3.5 + 1.5 = <span class="ans">3.4%</span></p>
+      <div class="keys"><b>BAII:</b> .2 &times; 8 +/&minus; = STO 1 · .7 &times; 5 = STO 2 · .1 &times; 15 = + RCL 1 + RCL 2 = <b>3.4</b></div>
+    </div>
+  </div>
+
+  <h2>Standard Deviation</h2>
+
+  <div class="card">
+    <h3>Stock A vs Stock B &middot; average return 15%</h3>
+    <p>Stock A &sigma; = 1.01% &nbsp;·&nbsp; Stock B &sigma; = 3.30%. Which stock looks riskier? Apply r&#772; &plusmn; &sigma; (68% of returns).</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Stock A range = 15% &plusmn; 1.01% = <span class="ans">13.99% to 16.01%</span> (tall, skinny graph, low risk)</p>
+      <p>Stock B range = 15% &plusmn; 3.30% = <span class="ans">11.70% to 18.30%</span> (flat, wide graph, high risk)</p>
+      <p><span class="ans">Stock B is riskier</span>: bigger standard deviation, wider dispersion around the same 15% average.</p>
+    </div>
+  </div>
+
+  <h2>Beta Examples</h2>
+
+  <div class="card">
+    <p>Stock&rsquo;s move = beta &times; market&rsquo;s move, same direction.</p>
+    <div class="q">Beta 1.16, market increases 10%: stock will <span class="blank" data-a="increase">______</span> by <span class="blank" data-a="11.6%">______</span></div>
+    <div class="q">Beta 0.26, market decreases 10%: stock will <span class="blank" data-a="decrease">______</span> by <span class="blank" data-a="2.6%">______</span></div>
+    <div class="q">Beta 0.43, market increases 20%: stock will <span class="blank" data-a="increase">______</span> by <span class="blank" data-a="8.6%">______</span></div>
+    <div class="q">Beta 1.14, market decreases 20%: stock will <span class="blank" data-a="decrease">______</span> by <span class="blank" data-a="22.8%">______</span></div>
+  </div>
+
+  <h2>Required Return (CAPM)</h2>
+
+  <div class="card">
+    <h3>Marble Corp.</h3>
+    <p>Beta 2.5, standard deviation of returns 20%, market return 15%, risk-free rate 4%. Required return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Decoy: the 20% standard deviation. CAPM uses beta.</p>
+      <p>r = 4 + 2.5(15 &minus; 4) = 4 + 2.5(11) = 4 + 27.5 = <span class="ans">31.5%</span></p>
+      <div class="keys"><b>BAII:</b> 15 &minus; 4 = &times; 2.5 = + 4 = <b>31.5</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Two-decoy stock</h3>
+    <p>Realized return 10%, expected return 15%, risk-free rate 2%, market return 14%, beta 1.6. How much should an investor require?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Decoys: realized 10% and expected 15%. Required return comes only from CAPM inputs.</p>
+      <p>r = 2 + 1.6(14 &minus; 2) = 2 + 1.6(12) = 2 + 19.2 = <span class="ans">21.2%</span></p>
+      <div class="keys"><b>BAII:</b> 14 &minus; 2 = &times; 1.6 = + 2 = <b>21.2</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>MNG stock</h3>
+    <p>S&amp;P returning 7%, Treasury bills returning 2%, beta 0.8. Required return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>r = 2 + 0.8(7 &minus; 2) = 2 + 0.8(5) = 2 + 4 = <span class="ans">6%</span></p>
+      <div class="keys"><b>BAII:</b> 7 &minus; 2 = &times; .8 = + 2 = <b>6</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Citizens Bank Corp.</h3>
+    <p>Beta 1.6, T-bills yielding 2.75%, expected S&amp;P 500 return 14%. Required return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>r = 2.75 + 1.6(14 &minus; 2.75) = 2.75 + 1.6(11.25) = 2.75 + 18 = <span class="ans">20.75%</span></p>
+      <div class="keys"><b>BAII:</b> 14 &minus; 2.75 = &times; 1.6 = + 2.75 = <b>20.75</b></div>
+    </div>
+  </div>
+
+  <h2>Realized Return Of An Investment</h2>
+
+  <div class="card">
+    <h3>K.C. Inc.</h3>
+    <p>Bought 1,000 shares at $50 one year ago, received a $2 dividend today, sold at $54. Holding period return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Decoy: 1,000 shares. HPR is per share.</p>
+      <p>HPR = (54 &minus; 50 + 2) &divide; 50 = 6 &divide; 50 = <span class="ans">12%</span></p>
+      <div class="keys"><b>BAII:</b> 54 &minus; 50 + 2 = &divide; 50 = <b>0.12</b> &rarr; 12%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Netflix (gain)</h3>
+    <p>Bought at $300, selling at $350, no dividend. Holding period return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>HPR = (350 &minus; 300) &divide; 300 = 50 &divide; 300 = <span class="ans">16.67%</span></p>
+      <div class="keys"><b>BAII:</b> 350 &minus; 300 = &divide; 300 = <b>0.1667</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>BBQ</h3>
+    <p>Bought 10,000 shares at $50 one year ago, $6 dividend today, market price today $48, selling today. Holding period return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>Decoy: 10,000 shares. Price fell but the dividend rescues the return.</p>
+      <p>HPR = (48 &minus; 50 + 6) &divide; 50 = 4 &divide; 50 = <span class="ans">8%</span></p>
+      <div class="keys"><b>BAII:</b> 48 &minus; 50 + 6 = &divide; 50 = <b>0.08</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Netflix (loss)</h3>
+    <p>Bought at $300, selling at $250, no dividend. Holding period return?</p>
+    <button class="solbtn">Show solution</button>
+    <div class="sol">
+      <p>HPR = (250 &minus; 300) &divide; 300 = &minus;50 &divide; 300 = <span class="ans">&minus;16.67%</span></p>
+      <div class="keys"><b>BAII:</b> 250 &minus; 300 = &divide; 300 = <b>&minus;0.1667</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 5: BUYING DECISIONS ============ -->
+<section class="tab" id="t5">
+  <span class="tag alt">Making Buying Decisions</span>
+  <p class="note" style="margin:8px 0">Rule: buy today = expected vs required (want expected larger). Evaluate later = realized vs required (want realized larger). Required is always the bar.</p>
+
+  <div class="card">
+    <h3>Case 1 &middot; Expected 12%, Required 15%, Realized 10%</h3>
+    <p>My initial decision to buy the stock was a <span class="blank" data-a="bad">______</span> idea since <span class="blank" data-a="expected">______</span> return was less than <span class="blank" data-a="required">______</span> return.</p>
+    <p>At the end of the year, I can now see that my investment was a <span class="blank" data-a="bad">______</span> decision since <span class="blank" data-a="realized">______</span> return was less than <span class="blank" data-a="required">______</span>.</p>
+    <p class="note">Guess (12) below the bar (15): bad idea. Got (10) below the bar (15): bad outcome.</p>
+  </div>
+
+  <div class="card">
+    <h3>Case 2 &middot; Expected 18%, Required 15%, Realized 10%</h3>
+    <p>My initial decision to buy the stock was a <span class="blank" data-a="good">______</span> idea since <span class="blank" data-a="required">______</span> return was less than <span class="blank" data-a="expected">______</span> return.</p>
+    <p>At the end of the year, I can now see that my investment was a <span class="blank" data-a="bad">______</span> decision since <span class="blank" data-a="realized">______</span> return was less than <span class="blank" data-a="required">______</span>.</p>
+    <p class="note">Guess (18) above the bar (15): good idea. Got (10) below the bar (15): bad outcome. A good decision can still end badly. That is risk.</p>
+  </div>
+
+  <div class="card">
+    <h3>Case 3 &middot; Expected 18%, Required 8%, Realized 10%</h3>
+    <p>My initial decision to buy the stock was a <span class="blank" data-a="good">______</span> idea since <span class="blank" data-a="required">______</span> return was less than <span class="blank" data-a="expected">______</span> return.</p>
+    <p>At the end of the year, I can now see that my investment was a <span class="blank" data-a="good">______</span> decision since <span class="blank" data-a="required">______</span> return was less than <span class="blank" data-a="realized">______</span>.</p>
+    <p class="note">Guess (18) above the bar (8): good idea. Got (10) above the bar (8): good outcome, even though you got less than you guessed.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>Built from Dr. White&rsquo;s Chapter 12/13 Replacement packet and outline · FIN 3013 · TI BAII Plus keystrokes included</footer>
+
+<div class="bar">
+  <span>Revealed: <b id="count">0</b> / <b id="total">0</b></span>
+  <button class="reset" id="reset">Hide all answers</button>
+</div>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll('nav button');
+  tabs.forEach(function(b){
+    b.addEventListener('click',function(){
+      tabs.forEach(function(x){x.classList.remove('active')});
+      b.classList.add('active');
+      document.querySelectorAll('section.tab').forEach(function(s){s.classList.remove('show')});
+      document.getElementById(b.dataset.t).classList.add('show');
+      window.scrollTo({top:0});
+    });
+  });
+
+  var blanks=document.querySelectorAll('.blank');
+  var revealed=0;
+  function updateCount(){document.getElementById('count').textContent=revealed;}
+  document.getElementById('total').textContent=blanks.length;
+
+  blanks.forEach(function(bl){
+    bl.setAttribute('role','button');
+    bl.setAttribute('tabindex','0');
+    bl.setAttribute('aria-label','Tap to reveal answer');
+    function toggle(){
+      if(bl.classList.contains('on')){
+        bl.classList.remove('on');
+        bl.textContent='______';
+        revealed--;
+      }else{
+        bl.classList.add('on');
+        bl.textContent=bl.dataset.a;
+        revealed++;
+      }
+      updateCount();
+    }
+    bl.addEventListener('click',toggle);
+    bl.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
+    });
+  });
+
+  document.querySelectorAll('.solbtn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var sol=btn.nextElementSibling;
+      var open=sol.classList.toggle('open');
+      btn.textContent=open?'Hide solution':'Show solution';
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click',function(){
+    blanks.forEach(function(bl){
+      if(bl.classList.contains('on')){bl.classList.remove('on');bl.textContent='______';}
+    });
+    revealed=0;updateCount();
+    document.querySelectorAll('.sol.open').forEach(function(s){
+      s.classList.remove('open');
+      s.previousElementSibling.textContent='Show solution';
+    });
+    window.scrollTo({top:0});
+  });
+})();
+</script>
+</body>
+</html>
